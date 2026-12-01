@@ -115,6 +115,7 @@ final class GeneralLedgerBuilder
         $more  = count($lines) > $limit;
         $lines = array_slice($lines, 0, $limit);
         $rows  = [];
+        $sides = $this->reader->entryLineSides($entityId, array_values(array_unique(array_map(static fn (LedgerLine $l): int => $l->entryId, $lines))));
 
         foreach ($lines as $line) {
             $balance += $sign * $line->signed();
@@ -125,6 +126,7 @@ final class GeneralLedgerBuilder
                 'description'  => $line->lineDescription ?? $line->description,
                 'account_id'   => $line->accountId,
                 'account_code' => $tree->get($line->accountId)?->code ?? '',
+                'counter_accounts' => self::counterAccounts($line, $sides[$line->entryId] ?? [], $tree),
                 'debit'        => $line->side === Side::Debit ? $line->amount : 0,
                 'credit'       => $line->side === Side::Credit ? $line->amount : 0,
                 'balance'      => $balance,
@@ -141,6 +143,44 @@ final class GeneralLedgerBuilder
             'credits' => $tc,
             'closing' => $opening + $sign * ($td - $tc),
         ], $more && $lines !== [] ? self::encode($lines[array_key_last($lines)]->cursor()) : null];
+    }
+
+    /**
+     * Counterpart of a line: the accounts on the opposite side of the same entry
+     * (or, when the entry has none, the other accounts), in line order.
+     *
+     * @param list<array{0: int, 1: Side}> $entryLines
+     *
+     * @return list<array{id: int, code: string, name: string}>
+     */
+    private static function counterAccounts(LedgerLine $line, array $entryLines, ChartTree $tree): array
+    {
+        $opposite = [];
+        $others   = [];
+
+        foreach ($entryLines as [$accountId, $side]) {
+            if ($accountId === $line->accountId) {
+                continue;
+            }
+
+            $others[$accountId] = true;
+
+            if ($side !== $line->side) {
+                $opposite[$accountId] = true;
+            }
+        }
+
+        $accounts = [];
+
+        foreach (array_keys($opposite !== [] ? $opposite : $others) as $accountId) {
+            $account = $tree->get($accountId);
+
+            if ($account !== null) {
+                $accounts[] = ['id' => $accountId, 'code' => $account->code, 'name' => $account->name];
+            }
+        }
+
+        return $accounts;
     }
 
     private function assertRange(?DateTimeImmutable $from, ?DateTimeImmutable $to): void

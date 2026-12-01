@@ -77,6 +77,27 @@ final class DbReportReader implements ReportReaderInterface
         ), $rows);
     }
 
+    public function entryLineSides(int $entityId, array $entryIds): array
+    {
+        if ($entryIds === []) {
+            return [];
+        }
+
+        $rows = $this->lineScope($entityId, null, null)
+            ->select('l.entry_id, l.account_id, l.side')
+            ->whereIn('l.entry_id', $entryIds)
+            ->orderBy('l.entry_id', 'ASC')->orderBy('l.id', 'ASC')
+            ->get()->getResultArray();
+
+        $byEntry = [];
+
+        foreach ($rows as $row) {
+            $byEntry[(int) $row['entry_id']][] = [(int) $row['account_id'], Side::from((string) $row['side'])];
+        }
+
+        return $byEntry;
+    }
+
     public function sumsFor(int $entityId, array $accountIds, ?DateTimeImmutable $from, ?DateTimeImmutable $to, ?array $upTo = null, ?DimensionFilter $dimension = null): array
     {
         if ($accountIds === []) {

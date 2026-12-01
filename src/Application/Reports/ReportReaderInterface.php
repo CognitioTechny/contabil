@@ -38,6 +38,16 @@ interface ReportReaderInterface
     public function ledgerLines(int $entityId, array $accountIds, ?DateTimeImmutable $from, ?DateTimeImmutable $to, ?array $after, int $limit, ?DimensionFilter $dimension = null): array;
 
     /**
+     * Every ledger line of the given entries as `[accountId, side]`, regardless of
+     * any dimension filter, so a ledger can show the counterpart of each line.
+     *
+     * @param list<int> $entryIds
+     *
+     * @return array<int, list<array{0: int, 1: Side}>> Entry id => lines.
+     */
+    public function entryLineSides(int $entityId, array $entryIds): array;
+
+    /**
      * Totals of the given accounts together, over the accrual date, optionally
      * only the rows up to and including a ledger cursor.
      *
