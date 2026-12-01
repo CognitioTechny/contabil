@@ -252,6 +252,23 @@ final class InMemoryLedger implements EntryRepositoryInterface, BalanceRepositor
         return array_slice(array_values($rows), 0, $limit);
     }
 
+    public function entryLineSides(int $entityId, array $entryIds): array
+    {
+        $byEntry = [];
+
+        foreach ($this->entries as $entry) {
+            if ($entry->entityId !== $entityId || ! $entry->status->isInLedger() || ! in_array((int) $entry->id, $entryIds, true)) {
+                continue;
+            }
+
+            foreach ($entry->lines as $line) {
+                $byEntry[(int) $entry->id][] = [$line->accountId, $line->side];
+            }
+        }
+
+        return $byEntry;
+    }
+
     public function sumsFor(int $entityId, array $accountIds, ?DateTimeImmutable $from, ?DateTimeImmutable $to, ?array $upTo = null, ?DimensionFilter $dimension = null): array
     {
         $sums = [0, 0];
