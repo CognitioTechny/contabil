@@ -120,16 +120,16 @@ final class GeneralLedgerBuilder
         foreach ($lines as $line) {
             $balance += $sign * $line->signed();
             $rows[] = [
-                'date'         => $line->accrualDate->format('Y-m-d'),
-                'entry_id'     => $line->entryId,
-                'entry_number' => $line->entryNumber,
-                'description'  => $line->lineDescription ?? $line->description,
-                'account_id'   => $line->accountId,
-                'account_code' => $tree->get($line->accountId)?->code ?? '',
+                'date'             => $line->accrualDate->format('Y-m-d'),
+                'entry_id'         => $line->entryId,
+                'entry_number'     => $line->entryNumber,
+                'description'      => $line->lineDescription ?? $line->description,
+                'account_id'       => $line->accountId,
+                'account_code'     => $tree->get($line->accountId)?->code ?? '',
                 'counter_accounts' => self::counterAccounts($line, $sides[$line->entryId] ?? [], $tree),
-                'debit'        => $line->side === Side::Debit ? $line->amount : 0,
-                'credit'       => $line->side === Side::Credit ? $line->amount : 0,
-                'balance'      => $balance,
+                'debit'            => $line->side === Side::Debit ? $line->amount : 0,
+                'credit'           => $line->side === Side::Credit ? $line->amount : 0,
+                'balance'          => $balance,
             ];
         }
 

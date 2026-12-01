@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+### Added
+
+- General Ledger rows carry `counter_accounts` (`id`, `code`, `name`): the accounts on the opposite side of the same entry, or the other accounts when there is none. Read through the new `ReportReaderInterface::entryLineSides()`, one query per page, ignoring the dimension filter.
+
 ## Unreleased (1.3.0)
 
 ### Added
